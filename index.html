@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Our Love Story ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --pink-main: #ff4d6d; --pink-soft: #fff1f3; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { margin: 0; padding: 0; font-family: 'Quicksand', sans-serif; background-color: var(--pink-soft); height: 100vh; overflow: hidden; display: flex; justify-content: center; align-items: center; }
+        
+        .page { position: absolute; width: 90%; max-width: 400px; display: none; opacity: 0; transition: opacity 0.8s ease; flex-direction: column; align-items: center; text-align: center; }
+        .active { display: flex; opacity: 1; }
+
+        /* --- GAME STYLE --- */
+        #game-area { position: relative; width: 100%; height: 350px; background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(255, 77, 109, 0.1); overflow: hidden; margin-top: 20px; border: 2px solid #ffeef2; }
+        #target-heart { position: absolute; font-size: 45px; cursor: pointer; user-select: none; z-index: 5; transition: transform 0.1s; display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; }
+        .game-title { font-family: 'Dancing Script', cursive; font-size: 2.5rem; color: var(--pink-main); margin: 0; }
+        
+        /* --- ANIMATION & TREE --- */
+        #tree-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+        #big-heart { font-size: 100px; opacity: 0; transform: scale(0); transition: all 1s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .grow { opacity: 1 !important; transform: scale(1.5) !important; animation: beat 0.8s infinite alternate; }
+        @keyframes beat { from { transform: scale(1.4); } to { transform: scale(1.6); } }
+
+        /* --- LETTER --- */
+        .letter-content { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(8px); padding: 25px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); border: 1px solid white; }
+        #typing-text { font-size: 1.05rem; line-height: 1.7; color: #444; min-height: 120px; text-align: left; }
+    </style>
+</head>
+<body>
+
+    <div id="game-page" class="page active">
+        <h1 class="game-title">Uji Cintamu!</h1>
+        <p>Tangkap ❤️ yang lari-lari ini 5 kali ya!</p>
+        <div style="font-weight: bold; margin-bottom: 10px;">Skor: <span id="score">0</span> / 5</div>
+        <div id="game-area">
+            <div id="target-heart">❤️</div>
+        </div>
+    </div>
+
+    <div id="animation-page" class="page">
+        <div id="big-heart">❤️</div>
+        <canvas id="tree-canvas"></canvas>
+    </div>
+
+    <div id="letter-page" class="page">
+        <div class="letter-content">
+            <h1 class="game-title" style="font-size: 2.5rem;">Untukmu...</h1>
+            <div id="typing-text"></div>
+            <button onclick="location.reload()" style="margin-top:20px; border:none; background:none; color:var(--pink-main); cursor:pointer; font-size:0.8rem;">Ulangi Kejutan ✨</button>
+        </div>
+    </div>
+
+    <script>
+        let score = 0;
+        const target = document.getElementById('target-heart');
+        const area = document.getElementById('game-area');
+        let moveInterval;
+
+        // Fungsi gerak hati yang lebih aman
+        function moveHeart() {
+            const maxX = area.clientWidth - 60;
+            const maxY = area.clientHeight - 60;
+            const randomX = Math.floor(Math.random() * maxX);
+            const randomY = Math.floor(Math.random() * maxY);
+            
+            target.style.left = randomX + 'px';
+            target.style.top = randomY + 'px';
+        }
+
+        // Jalankan gerak pertama
+        moveHeart();
+        moveInterval = setInterval(moveHeart, 500);
+
+        // Event klik/sentuh (Touchstart ditambahkan untuk HP)
+        target.addEventListener('click', handleHit);
+        target.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+            handleHit();
+        });
+
+        function handleHit() {
+            score++;
+            document.getElementById('score').innerText = score;
+            
+            // Efek feedback klik
+            target.style.transform = 'scale(0.8)';
+            setTimeout(() => { target.style.transform = 'scale(1)'; }, 100);
+
+            if (score >= 5) {
+                clearInterval(moveInterval);
+                target.style.display = 'none';
+                transitionToAnim();
+            } else {
+                moveHeart();
+                clearInterval(moveInterval);
+                moveInterval = setInterval(moveHeart, 900);
+            }
+        }
+
+        function transitionToAnim() {
+            document.getElementById('game-page').classList.remove('active');
+            document.getElementById('animation-page').classList.add('active');
+            
+            const bh = document.getElementById('big-heart');
+            setTimeout(() => bh.classList.add('grow'), 200);
+            
+            setTimeout(() => {
+                bh.style.opacity = '0';
+                bh.style.transform = 'scale(5)';
+                setTimeout(() => {
+                    bh.style.display = 'none';
+                    initTree();
+                }, 500);
+            }, 3000);
+        }
+
+        function initTree() {
+            const canvas = document.getElementById('tree-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            function drawHeart(x, y, size, color) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.translate(x, y);
+                ctx.scale(size, size);
+                ctx.moveTo(0, 0);
+                ctx.bezierCurveTo(-5, -5, -10, 5, 0, 12);
+                ctx.bezierCurveTo(10, 5, 5, -5, 0, 0);
+                ctx.fillStyle = color;
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // Batang sederhana
+            ctx.strokeStyle = '#8b5a2b';
+            ctx.lineWidth = 8;
+            ctx.beginPath();
+            ctx.moveTo(canvas.width/2, canvas.height);
+            ctx.lineTo(canvas.width/2, canvas.height * 0.7);
+            ctx.stroke();
+
+            // Tumbuhkan Daun Hati
+            let i = 0;
+            const leafColors = ['#ff4d6d', '#ff758f', '#ffb3c1', '#c9184a'];
+            
+            const timer = setInterval(() => {
+                const angle = Math.random() * Math.PI * 2;
+                const radius = Math.random() * 120;
+                // Pola daun agar membentuk lingkaran tajuk pohon
+                const x = canvas.width/2 + Math.cos(angle) * radius;
+                const y = canvas.height * 0.6 + Math.sin(angle) * radius * 0.8;
+                
+                drawHeart(x, y, 1.5 + Math.random(), leafColors[Math.floor(Math.random()*4)]);
+                i++;
+                if(i > 150) {
+                    clearInterval(timer);
+                    setTimeout(showLetter, 1000);
+                }
+            }, 20);
+        }
+
+        function showLetter() {
+            document.getElementById('animation-page').classList.remove('active');
+            document.getElementById('letter-page').classList.add('active');
+            
+            const msg = "alloowww sayang... ❤️<br><br>alllowwww sayanggku, makasihh banyak yaaww kamu masii ada di sisii ku sampai saat inii, maaff kaloo aku bikin kamuu enggaa mood, bikin emosii, atau aku bikin kamuu bosennn, maafffffffff bangeettttttt<br><br>oiyyaaa pohonnn di belakang itu bukti kalau sayangku ke kamu bakal terus tumbuh tiap harinya. maakasih ya udah mau nemenin aku sampai sekarang. I love you! ✨";
+            let index = 0;
+            const div = document.getElementById('typing-text');
+
+            function type() {
+                if (index < msg.length) {
+                    if (msg.slice(index, index + 4) === "<br>") {
+                        div.innerHTML += "<br>"; index += 4;
+                    } else {
+                        div.innerHTML += msg.charAt(index); index++;
+                    }
+                    setTimeout(type, 50);
+                }
+            }
+            type();
+        }
+    </script>
+</body>
+</html>
